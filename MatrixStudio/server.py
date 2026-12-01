@@ -328,10 +328,13 @@ async def render_automatic(app, row, p):
     payload['override_settings'] = {'sd_model_checkpoint': p['model']} if p['model'] else {}
     if p.get('sampler'):payload['sampler_name'] = p['sampler']
     if p.get('scheduler'):payload['scheduler'] = p['scheduler']
-    if p.get('loras'):
+    options = await available_image_options(app, 'automatic') if p.get('image_batch_id') or p.get('vae') or p.get('loras') else None
+    if p.get('loras') and options['driver'] == 'sdcpp':
+        files = {item['name']:item.get('file',item['name']) for item in options['loras']}
+        payload['lora'] = [{'path':files.get(item['name'],item['name']),'multiplier':item['strength_model']} for item in p['loras']]
+    elif p.get('loras'):
         payload['prompt'] += ' ' + ' '.join(f"<lora:{item['name']}:{item['strength_model']}>" for item in p['loras'])
     if p.get('image_batch_id') or p.get('vae'):
-        options = await available_image_options(app, 'automatic')
         if not p.get('vae'):
             payload['override_settings']['forge_additional_modules' if options['driver']=='forge' else 'sd_vae'] = [] if options['driver']=='forge' else 'Automatic'
     if p.get('vae'):

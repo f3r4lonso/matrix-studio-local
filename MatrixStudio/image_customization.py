@@ -49,7 +49,7 @@ def architecture(name, metadata=None):
     if metadata:
         text += ' ' + ' '.join(str(value).lower() for key,value in metadata.items() if key in ('ss_base_model_version','ss_sd_model_name','modelspec.architecture'))
     if any(s in text for s in ('sdxl','sd_xl','-xl','_xl','ghostxl','ghost_xl','dreamshaperxl','pony','juggernaut')):return 'sdxl'
-    if any(s in text for s in ('sd_1.5','sd_v1','sd1.5','sd15','dreamshaper_8','realisticvision','realistic_vision','epicrealism','epicrealism','ghostmix','revanimated','rev_animated','vae-ft-mse')):return 'sd15'
+    if any(s in text for s in ('sd_1.5','sd_v1','sd1.5','sd15','dreamshaper_8','realisticvision','realistic_vision','epicrealism','epicrealism','ghostmix','revanimated','rev_animated','vae-ft-mse','chilloutmix')):return 'sd15'
     return 'unknown'
 
 
@@ -92,14 +92,18 @@ async def discover_options(session, config, root, engine):
     else:
         model_data,lora_data,sampler_data,scheduler_data = await asyncio.gather(*(get_json(session,url+path) for path in ('/sdapi/v1/sd-models','/sdapi/v1/loras','/sdapi/v1/samplers','/sdapi/v1/schedulers')))
         models = [m['title'] for m in model_data]
-        loras = [{'name':m['name'],'metadata':m.get('metadata') or local_metadata(root,'Lora',Path(m.get('path',m['name'])).name)} for m in lora_data]
-        modules = await get_json(session,url+'/sdapi/v1/sd-modules',optional=True)
-        driver = 'forge' if modules is not None else 'automatic'
-        modules = modules if modules is not None else await get_json(session,url+'/sdapi/v1/sd-vae')
-        vaes = [v['model_name'] for v in modules]
+        loras = [{'name':m['name'],'file':m.get('path',m['name']),'metadata':m.get('metadata') or local_metadata(root,'Lora',Path(m.get('path',m['name'])).name)} for m in lora_data]
+        # stable-diffusion.cpp's sd-server imitates this API but ignores <lora:...> prompt tags.
+        if await get_json(session,url+'/sdcpp/v1/capabilities',optional=True) is not None:
+            driver,vaes = 'sdcpp',[]
+        else:
+            modules = await get_json(session,url+'/sdapi/v1/sd-modules',optional=True)
+            driver = 'forge' if modules is not None else 'automatic'
+            modules = modules if modules is not None else await get_json(session,url+'/sdapi/v1/sd-vae')
+            vaes = [v['model_name'] for v in modules]
         samplers,schedulers = [v['name'] for v in sampler_data],[v['name'] for v in scheduler_data]
     return {'engine':engine,'driver':driver,'models':[{'name':n,'architecture':architecture(n)} for n in models],
-            'loras':[{'name':v['name'],'architecture':architecture(v['name'],v['metadata'])} for v in loras],
+            'loras':[{'name':v['name'],'architecture':architecture(v['name'],v['metadata']),**({'file':v['file']} if v.get('file') else {})} for v in loras],
             'vaes':[{'name':n,'architecture':architecture(n)} for n in vaes],
             'samplers':samplers,'schedulers':schedulers,'supports_reference':True}
 
