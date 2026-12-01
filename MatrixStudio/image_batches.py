@@ -3,9 +3,13 @@ import hashlib
 import json
 import math
 import random
+import re
 import time
+import unicodedata
 import uuid
+import zipfile
 from pathlib import Path
+from shutil import copyfileobj
 from image_customization import normalize_customization, EXTRA_DEFAULTS
 from collection_format import parse_record, canonical_key, normalized_key, migrate_collection_metadata
 
@@ -139,3 +143,29 @@ def batch_summaries(db):
         batch['cancelled'] = sum(item['status'] == 'cancelled' for item in items)
         batch['pending'] = sum(item['status'] in ('queued','paused','error') for item in items)
     return batches
+
+
+def archive_slug(value, fallback):
+    ascii_name = unicodedata.normalize('NFKD', value).encode('ascii', 'ignore').decode()
+    return re.sub(r'[^a-zA-Z0-9_-]+', '-', ascii_name).strip('-_')[:100] or fallback
+
+
+def write_batch_archive(target, output, items):
+    output = output.resolve()
+    with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_STORED) as archive:
+        for item in sorted(items, key=lambda item: item['index']):
+            image = item['image']
+            if not isinstance(image, str) or not re.fullmatch(r'/outputs/[a-f0-9]{32}\.png', image):
+                continue
+            path = output / image.rsplit('/', 1)[1]
+            if path.resolve().parent != output or not path.is_file():
+                continue
+            name = archive_slug(item['name'], 'imagen')
+            try:
+                source = path.open('rb')
+            except FileNotFoundError:
+                continue
+            with source, archive.open(f"{item['index']:04d}_{name}.png", 'w') as entry:
+                copyfileobj(source, entry)
+        if not archive.namelist():
+            raise ValueError('No hay imágenes disponibles para descargar en este lote.')

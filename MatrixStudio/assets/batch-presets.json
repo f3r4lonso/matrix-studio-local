@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "presets": [
+    {
+      "key": "monstruomemo_ps1",
+      "name": "Monstruomemo · Pixel art PS1",
+      "description": "Cartas de Monstruomemo: 18 monstruos, 18 objetos, 5 poderes, 4 variantes y 2 reversos. Qwen Image a 512×512, 8 pasos, CFG 1.",
+      "batch_file": "/assets/presets/monstruomemo_cards_batch.json",
+      "settings": {
+        "engine": "qwen",
+        "model": "Qwen Image 2.1 Turbo",
+        "vae": "",
+        "loras": [],
+        "width": 512,
+        "height": 512,
+        "steps": 8,
+        "cfg": 1,
+        "sampler": "",
+        "scheduler": "",
+        "seed": 20261127,
+        "denoise": 0.65,
+        "negative": "photorealistic, realistic, photo, high poly, smooth textures, anti-aliasing, HD, 4k, 8k, ray tracing, unreal engine 5, subsurface scattering, vector art, smooth gradients, blurry, gore, blood, wounds, scary, horror, creepy, realistic firearm, gun, sharp teeth, extra limbs, deformed, bad anatomy, multiple subjects, duplicate, two characters, cluttered background, detailed scenery, landscape, text, letters, words, numbers, logo, signature, watermark, frame, border, card border, vignette, cropped, out of frame, cut off, worst quality, low quality, jpeg artifacts"
+      }
+    }
+  ]
+}

@@ -94,6 +94,41 @@ $('#batch-apply-pending').onclick=async()=>{
 };
 $('#batch-cancel-edit').onclick=()=>{finishQueuedImageEdit();editingBatchId=null;$('#batch-seed').disabled=false;$('#batch-negative').disabled=false;$('#batch-import').hidden=false;$('#batch-file').disabled=false;$('#batch-editing-label').textContent='';$('#batch-apply-pending').hidden=true;$('#batch-cancel-edit').hidden=true;};
 
+// Perfiles de proyecto: assets/batch-presets.json rellena todos los ajustes del lote y puede ofrecer su JSON de prompts.
+let batchPresets=[];
+const selectedBatchPreset=()=>batchPresets.find(p=>p.key===batchValue('preset'));
+async function loadBatchPresets(){
+ try{
+  const response=await fetch('/assets/batch-presets.json?v='+Date.now());if(!response.ok)return;
+  const data=await response.json();batchPresets=Array.isArray(data.presets)?data.presets.filter(p=>p&&p.key&&p.name&&p.settings):[];
+  $('#batch-preset').innerHTML=batchOption('','Sin perfil · ajustes manuales')+batchPresets.map(p=>batchOption(p.key,p.name)).join('');
+ }catch(e){$('#batch-preset-notes').textContent='No se pudieron leer los perfiles: '+e.message;}
+}
+$('#batch-preset').onchange=async()=>{
+ const preset=selectedBatchPreset();
+ $('#batch-load-preset-file').hidden=!preset?.batch_file;$('#batch-preset-notes').textContent=preset?.description||'';
+ if(!preset)return;
+ await loadBatchControlOptions(preset.settings.engine||'comfy',preset.settings);
+ if(!batchControlOptions){$('#batch-preset-notes').textContent=`${preset.description||''} Conecta el motor y vuelve a elegir el perfil para aplicar modelo y LoRAs.`;return;}
+ const missing=[];
+ if(preset.settings.model&&batchValue('model')!==preset.settings.model)missing.push(`modelo ${preset.settings.model}`);
+ for(const lora of preset.settings.loras||[])if(!batchLoraSelection.some(l=>l.name===lora.name))missing.push(`LoRA ${lora.name}`);
+ $('#batch-json-settings').checked=true;
+ $('#batch-preset-notes').textContent=(preset.description||'')+(missing.length?` Falta en el motor: ${missing.join(', ')}.`:' Ajustes del perfil aplicados.');
+};
+$('#batch-load-preset-file').onclick=async()=>{
+ const preset=selectedBatchPreset();if(!preset?.batch_file)return;
+ try{
+  const response=await fetch(preset.batch_file+'?v='+Date.now());if(!response.ok)throw Error('No se encontró el lote del perfil.');
+  const data=await response.json();const entries=Array.isArray(data)?data:data?.prompts;
+  if(!Array.isArray(entries)||!entries.length)throw Error('El lote del perfil no contiene prompts.');
+  selectedImageBatch=data;selectedImageBatchFilename=preset.batch_file.split('/').pop();$('#batch-file').value='';
+  $('#batch-preview').textContent=`${selectedImageBatchFilename} · ${entries.length} imágenes, en el orden del archivo.\n`+entries.slice(0,10).map((item,i)=>`${i+1}. ${[collectionRecordField(item,'id')??i+1,collectionRecordField(item,'title')||'Imagen '+(i+1)].join(' · ')}`).join('\n')+(entries.length>10?'\n…':'');
+  $('#batch-import').disabled=false;
+ }catch(e){toast(e.message);}
+};
+loadBatchPresets();
+
 if(new URLSearchParams(location.search).get('view')==='batches')setView('batches');
 
 async function editQueuedImage(job){

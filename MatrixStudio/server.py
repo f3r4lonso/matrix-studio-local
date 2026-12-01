@@ -11,6 +11,7 @@ import random
 import sqlite3
 import struct
 import sys
+import tempfile
 import time
 import uuid
 import webbrowser
@@ -21,7 +22,8 @@ import aiohttp
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from runtime_paths import project_asset
 from action_editing import join_action_segments
-from image_batches import normalize_batch, store_batch, batch_summaries, migrate_collection_metadata
+from image_batches import (normalize_batch, store_batch, batch_summaries, migrate_collection_metadata,
+                           archive_slug, write_batch_archive)
 from gpu_memory import release_idle_backends
 from image_customization import discover_options, validate_selection, image_workflow
 from queue_manager import install_queue_routes, interruption_values, QUEUE_ORDER
@@ -534,6 +536,38 @@ async def validate_image_controls(app, p):
         p['input_image'] = resolve_input({'input_image':p['input_image']})
     if any(p.get(key) for key in ('loras','vae','sampler','scheduler')):
         validate_selection(p, await available_image_options(app, p['engine']))
+
+
+async def download_image_batch(request):
+    bid = request.match_info['id']
+    batch = DB.execute('SELECT chat_id,name FROM image_batches WHERE id=?', (bid,)).fetchone()
+    if batch is None:
+        raise web.HTTPNotFound(text='Lote no encontrado.')
+    items = []
+    for row in rows("SELECT params,image FROM renders WHERE chat_id=? AND status='done' AND image_deleted=0 AND image IS NOT NULL", (batch['chat_id'],)):
+        p = json.loads(row['params'])
+        if p.get('image_batch_id') == bid:
+            items.append({'index': p['batch_index'], 'name': p['item_name'], 'image': row['image']})
+
+    name = batch['name']
+    filename = archive_slug(name[:-5] if name.lower().endswith('.json') else name, 'lote')
+    if request.method == 'HEAD':
+        return web.Response(status=204)
+    with tempfile.TemporaryFile() as archive:
+        await asyncio.to_thread(write_batch_archive, archive, OUTPUT, items)
+        size = archive.tell()
+        archive.seek(0)
+        response = web.StreamResponse(headers={
+            'Content-Type': 'application/zip',
+            'Content-Disposition': f'attachment; filename="{filename}.zip"',
+            'Content-Length': str(size),
+            'Cache-Control': 'no-store',
+        })
+        await response.prepare(request)
+        while chunk := archive.read(256 * 1024):
+            await response.write(chunk)
+        await response.write_eof()
+        return response
 
 
 async def change_batch_settings(request):
@@ -1447,6 +1481,7 @@ def create_app():
     app.router.add_get('/api/image-options', image_options)
     app.router.add_post('/api/image/input', video_input)
     app.router.add_post('/api/image-batches/{id}/name', rename_image_album)
+    app.router.add_get('/api/image-batches/{id:[a-f0-9]{32}}/download', download_image_batch)
     app.router.add_post('/api/image-batches/{id}/settings', change_batch_settings)
     app.router.add_get('/api/image-batches', list_image_batches)
     app.router.add_post('/api/image-batches', import_image_batch)

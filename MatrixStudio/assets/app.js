@@ -243,13 +243,38 @@ function albumCover(b){
  return `<article class="album-cover-container"><button type="button" class="album-cover" data-open-album="${esc(b.id)}"><span class="album-cover-art">${Array.from({length:4},(_,i)=>pictures[i]?`<img src="${esc(pictures[i].image)}" alt="" loading="lazy">`:'<span class="album-cover-empty">✦</span>').join('')}</span><span class="album-cover-label"><strong>${esc(b.name)}</strong><span>${b.items.filter(i=>i.status==='done'&&!i.deleted).length} de ${b.total} figuritas</span></span></button><button type="button" class="album-rename-button" data-rename-album="${esc(b.id)}">Cambiar nombre</button></article>`;
 }
 
+function batchDownloadControl(batch){
+ return batch.items.some(item=>item.status==='done'&&!item.deleted&&item.image)
+  ? `<button type="button" class="secondary-button" data-download-batch="${esc(batch.id)}">Descargar todas (ZIP)</button>`
+  : '<button type="button" class="secondary-button" disabled>Descargar todas (ZIP)</button>';
+}
+
+const batchDownloads=new Set();
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-download-batch]');if(!button)return;
+ const id=button.dataset.downloadBatch;
+ if(batchDownloads.has(id))return;
+ const batch=state.galleryBatches?.find(b=>b.id===id);if(!batch)return;
+ batchDownloads.add(id);button.disabled=true;button.textContent='Preparando ZIP…';
+ try{
+  const url=`/api/image-batches/${encodeURIComponent(id)}/download`;
+  const probe=await fetch(url,{method:'HEAD',cache:'no-store'});
+  const link=document.createElement('a');
+  if(probe.ok){link.href=url;link.download='';link.click();return;}
+  if(![404,405].includes(probe.status))throw Error(`No se pudo preparar la descarga (HTTP ${probe.status}).`);
+  const {downloadBatchZip}=await import('/assets/batch-zip.js?v=1');
+  await downloadBatchZip(batch);
+ }catch(e){toast(e.message);}
+ finally{batchDownloads.delete(id);button.disabled=false;button.textContent='Descargar todas (ZIP)';}
+});
+
 function renderGalleryCollections(){
  const batches=state.galleryBatches||[],done=(state.gallery||[]).filter(r=>r.status==='done');
  state.galleryMode ||= batches.length?'albums':'all';
  const selected=batches.find(b=>b.id===state.selectedAlbum);
  const toolbar=$('#gallery-toolbar'),covers=$('#gallery-albums'),grid=$('#gallery');
  if(!toolbar||!covers)return;
- const toolbarHtml=`<div class="gallery-tabs" role="group" aria-label="Vista de la colección"><button type="button" data-gallery-mode="albums" aria-pressed="${state.galleryMode==='albums'}">Álbumes JSON <span>${batches.length}</span></button><button type="button" data-gallery-mode="all" aria-pressed="${state.galleryMode==='all'}">Todos los resultados <span>${done.length}</span></button></div>${state.galleryMode==='albums'&&selected?`<div class="album-heading"><button type="button" class="secondary-button" data-gallery-mode="albums">← Todos los álbumes</button><div><h2>${esc(selected.name)}</h2><p>${selected.items.filter(i=>i.status==='done'&&!i.deleted).length} / ${selected.total} figuritas · orden del archivo JSON</p></div></div>`:''}`;
+ const toolbarHtml=`<div class="gallery-tabs" role="group" aria-label="Vista de la colección"><button type="button" data-gallery-mode="albums" aria-pressed="${state.galleryMode==='albums'}">Álbumes JSON <span>${batches.length}</span></button><button type="button" data-gallery-mode="all" aria-pressed="${state.galleryMode==='all'}">Todos los resultados <span>${done.length}</span></button></div>${state.galleryMode==='albums'&&selected?`<div class="album-heading"><button type="button" class="secondary-button" data-gallery-mode="albums">← Todos los álbumes</button><div><h2>${esc(selected.name)}</h2><p>${selected.items.filter(i=>i.status==='done'&&!i.deleted).length} / ${selected.total} figuritas · orden del archivo JSON</p></div>${batchDownloadControl(selected)}</div>`:''}`;
  if(toolbar.dataset.content!==toolbarHtml){toolbar.innerHTML=toolbarHtml;toolbar.dataset.content=toolbarHtml;}
  covers.hidden=state.galleryMode!=='albums'||!!selected;
  grid.hidden=state.galleryMode==='albums'&&!selected;
