@@ -1,0 +1,17 @@
+{
+  "name": "Mago Infinito — prueba de coherencia",
+  "prompts": [
+    {
+      "name": "01_mago",
+      "prompt": "Mago Infinito cohesive 2D fantasy cartoon game art, hand-drawn clean thick dark outlines, compact exaggerated proportions, readable silhouette at mobile size, three-tone cel shading, soft upper-left light, restrained material details, violet and turquoise magical accents with warm gold highlights. No pixel art, no photorealism, no lettering, no watermark, no frame, no scenery. Single isolated subject on uniform neutral gray background for later masking. Full body three-quarter game view facing right, fixed orthographic camera, entire silhouette inside the central 70 percent of a square canvas, ground contact anchored at (50%,85%), identical scale and equipment in every frame. One frame only, not a sprite sheet; no cast shadow baked into the background. Elderly wizard, round spectacles, white beard, floppy violet hat with gold stars and crescent, violet robe, teal scarf, wooden staff with turquoise orb.Neutral idle pose."
+    },
+    {
+      "name": "02_jabali_colosal",
+      "prompt": "Mago Infinito cohesive 2D fantasy cartoon game art, hand-drawn clean thick dark outlines, compact exaggerated proportions, readable silhouette at mobile size, three-tone cel shading, soft upper-left light, restrained material details, violet and turquoise magical accents with warm gold highlights. No pixel art, no photorealism, no lettering, no watermark, no frame, no scenery. Single isolated subject on uniform neutral gray background for later masking. Full body three-quarter game view facing right, fixed orthographic camera, entire silhouette inside the central 70 percent of a square canvas, ground contact anchored at (50%,85%), identical scale and equipment in every frame. One frame only, not a sprite sheet; no cast shadow baked into the background. Colossal wild boar boss, dark brown bristles, large ivory tusks, bronze shoulder plates. Neutral idle pose."
+    },
+    {
+      "name": "03_golpe_gelido",
+      "prompt": "Mago Infinito cohesive 2D fantasy cartoon game art, hand-drawn clean thick dark outlines, compact exaggerated proportions, readable silhouette at mobile size, three-tone cel shading, soft upper-left light, restrained material details, violet and turquoise magical accents with warm gold highlights. No pixel art, no photorealism, no lettering, no watermark, no frame, no scenery. Single isolated subject on uniform neutral gray background for later masking. Isolated cyan ice spell impact, chunky ice shards and open frost ring, centered, no character, no ground, one frame."
+    }
+  ]
+}

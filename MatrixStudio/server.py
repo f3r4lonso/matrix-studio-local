@@ -426,8 +426,10 @@ async def boot_comfy(request):
     folder = Path(os.environ.get('MATRIX_STUDIO_COMFY_DIR', str(project_asset('comfy_engine'))))
     log = open(DATA / 'comfyui.log', 'a', encoding='utf-8')
     try:
-        app['comfy_process'] = await asyncio.create_subprocess_exec(str(Path(os.environ.get('MATRIX_STUDIO_COMFY_PYTHON', str(folder / 'venv/Scripts/python.exe')))),
+        python_path = folder / ('venv/Scripts/python.exe' if os.name == 'nt' else 'venv/bin/python')
+        app['comfy_process'] = await asyncio.create_subprocess_exec(str(Path(os.environ.get('MATRIX_STUDIO_COMFY_PYTHON', str(python_path)))),
             'main.py', '--listen', '127.0.0.1', '--port', '8188', '--use-pytorch-cross-attention',
+            *(['--cpu'] if os.environ.get('MATRIX_STUDIO_COMFY_CPU') == '1' else []),
             *(['--extra-model-paths-config', str(ROOT / 'Data/matrix-studio-model-paths.yaml')] if (ROOT / 'Data/matrix-studio-model-paths.yaml').is_file() else []),
             cwd=folder, stdout=log, stderr=log)
     finally:

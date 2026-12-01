@@ -22,9 +22,12 @@ def install(model):
         raise ValueError('No pinned Hugging Face source for ' + model['key'])
     if not target.exists():
         print('Downloading ' + model['name'], flush=True)
-        args = ['curl.exe','-L','--fail','--retry','3','--retry-all-errors','--connect-timeout','25',
-                '--speed-time','60','--speed-limit','1024','-C','-','--silent','--show-error',
-                '-o',str(part),source['download_url']]
+        curl = shutil.which('curl.exe') or shutil.which('curl')
+        args = [curl,'-L','--fail','--retry','3','--retry-all-errors','--connect-timeout','25',
+                 '--speed-time','60','--speed-limit','1024','-C','-','--silent','--show-error',
+                '-o',str(part),source['download_url']] if curl else [
+                    'wget', '--continue', '--tries=3', '--timeout=60', '--progress=dot:giga',
+                    '-O', str(part), source['download_url']]
         proc = subprocess.Popen(args)
         while proc.poll() is None:
             time.sleep(2)

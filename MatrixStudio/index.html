@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="es">
 <head>
-<script src="/assets/runtime-entry.js?v=queue-1"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#151715">
-  <title>Matrix Studio · Tu imaginación, en imágenes</title>
+  <meta name="theme-color" content="#111923">
+  <title>Matrix Studio · Estudio creativo local</title>
   <link rel="stylesheet" href="/assets/style.css?v=presets-1">
+  <link rel="stylesheet" href="/assets/studio.css?v=2">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<button class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Cerrar menú" hidden></button>
 <aside class="sidebar" id="sidebar">
   <a class="brand" href="/" aria-label="Inicio Matrix Studio"><span class="brand-symbol">m<span>✳</span></span><span>matrix<span class="studio">STUDIO</span></span></a>
   <button class="new-button" id="new-chat"><span data-icon="plus"></span>Nueva creación<span class="key">N</span></button>
@@ -21,24 +23,23 @@
     <button class="nav-button" data-view="gallery"><span data-icon="grid"></span>Mi galería<span class="nav-count" id="gallery-count">0</span></button>
     <button class="nav-button" data-view="engines"><span data-icon="layers"></span>Motores<span class="tiny-label">LOCAL</span></button>
   </nav>
-  <div class="history-heading">TUS CONVERSACIONES</div>
+  <div class="history-heading">Conversaciones recientes</div>
   <div id="chat-list" class="chat-list"></div>
-  <div class="sidebar-footer"><div class="local-badge"><span class="status-dot"></span>Tu espacio local</div><p>Las ideas son tuyas.<br>Las imágenes también.</p><div class="profile"><span class="avatar">M</span><div>Mi estudio<small>Stability Matrix</small></div><span data-icon="shield"></span></div></div>
+  <div class="sidebar-footer"><div class="local-badge"><span class="status-dot"></span>Archivos en tu equipo</div><small>Matrix Studio Local</small></div>
 </aside>
-<main>
+<main id="main-content" tabindex="-1">
   <section class="generation-controls" aria-label="Control de generaciones">
-    <div><strong id="queue-summary" role="status" aria-live="polite">Comprobando cola…</strong><p>Lo terminado se conserva. Al continuar, el elemento o escena detenida se vuelve a intentar con la misma semilla.</p><p id="queue-error" role="alert" hidden></p></div>
-    <div class="gpu-memory-controls"><label class="check-label"><input type="checkbox" id="release-gpu-after" checked disabled>Liberar VRAM entre generaciones</label><small id="gpu-memory-info" role="status">Reinicia Studio para activar la limpieza GPU.</small><button type="button" id="release-gpu-now" class="secondary-button" disabled>Liberar ahora</button></div>
+    <div class="queue-status-copy"><strong id="queue-summary" role="status" aria-live="polite">Comprobando cola…</strong><p id="queue-error" role="alert" hidden></p></div>
+    <details class="queue-options"><summary>Memoria y recuperación</summary><div class="queue-options-content"><p>Lo terminado se conserva. Al continuar, el elemento o escena detenida se vuelve a intentar con la misma semilla.</p><div class="gpu-memory-controls"><label class="check-label"><input type="checkbox" id="release-gpu-after" checked disabled>Liberar VRAM entre generaciones</label><small id="gpu-memory-info" role="status">Reinicia Studio para activar la limpieza GPU.</small><button type="button" id="release-gpu-now" class="secondary-button" disabled>Liberar ahora</button></div></div></details>
     <div class="generation-control-buttons"><button type="button" id="stop-generation" class="danger-button" disabled>Detener actual</button><button type="button" id="pause-queue" class="secondary-button" disabled>Pausar cola</button><button type="button" id="resume-queue" class="secondary-button" disabled>Continuar</button></div>
   </section>
-  <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" id="menu" aria-label="Abrir menú"><span data-icon="menu"></span></button><span>Workspace</span><span class="slash">/</span><strong id="page-label">Crear imágenes</strong></div><div class="top-actions"><span class="private"><span data-icon="lock"></span>100% local</span><button class="icon-button" id="toggle-settings" aria-label="Ajustes de generación" title="Ajustes de generación"><span data-icon="sliders"></span></button></div></header>
+  <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" id="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar"><span data-icon="menu"></span></button><strong id="page-label">Crear imágenes</strong></div><div class="top-actions"><span class="private"><span data-icon="lock"></span>Local</span><label class="language-control"><span class="sr-only">Idioma de la interfaz</span><select id="ui-language" aria-label="Idioma de la interfaz"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select></label><button class="icon-button" id="toggle-settings" aria-label="Ajustes de generación" title="Ajustes de generación" aria-controls="settings-panel" aria-expanded="false"><span data-icon="sliders"></span></button></div></header>
   <section id="create-view" class="view create-view">
     <div class="workspace-content" id="workspace-content">
       <section class="welcome" id="welcome">
-        <div class="eyebrow"><span class="small-star">✳</span> UN ESPACIO PARA TUS IDEAS</div>
-        <h1>Si puedes imaginarlo,<br>puedes <em>crearlo.</em><span class="title-star">✳</span></h1>
-        <p class="intro">De unas palabras a algo extraordinario.<br>Elige tu motor, escribe tu idea y dale forma.</p>
-        <div class="inspiration-heading"><h2>¿Por dónde empezamos?</h2><span>Una idea es suficiente</span></div>
+        <h1>Tu próxima imagen empieza aquí.</h1>
+        <p class="intro">Escribe una idea o elige un punto de partida. Los resultados se guardan en tu equipo.</p>
+        <div class="inspiration-heading"><h2>Prueba una idea</h2><span>Puedes editar el prompt antes de generar</span></div>
         <div class="inspiration-grid">
           <button class="inspiration" data-prompt="A small red panda in a sunlit bamboo forest, soft golden light, detailed wildlife photography, shallow depth of field"><div class="card-art panda"><img src="/assets/panda.png" alt="Panda rojo en un bosque de bambú" fetchpriority="high"><span class="art-tag">FOTOGRAFÍA</span></div><div class="card-description"><span>Lo natural, extraordinario</span><span data-icon="plus"></span></div><p>Captura un mundo de pequeños detalles.</p></button>
           <button class="inspiration" data-prompt="A solitary futuristic brutalist house in a green valley, huge orange sun, cinematic composition, surreal editorial illustration, grain texture"><div class="card-art landscape"><span class="sun"></span><span class="hill hill-one"></span><span class="hill hill-two"></span><span class="building"></span><span class="art-tag">MUNDOS IMPOSIBLES</span></div><div class="card-description"><span>Un lugar que aún no existe</span><span data-icon="plus"></span></div><p>Construye algo fuera de este mundo.</p></button>
@@ -89,7 +90,7 @@
     <p>La descripción reúne Descripcion y las propiedades adicionales, en el orden del archivo. El prompt se mantiene separado. Máximo 1000 prompts y 2 MB. Importar el mismo contenido y ajustes recupera el lote existente. Los controles Detener actual, Pausar cola y Continuar afectan a toda la cola. Continuar reintenta la imagen interrumpida con la misma semilla.</p></div>
     <div id="image-batch-list" aria-live="polite"></div>
   </section>
-  <section id="gallery-view" class="view secondary-view" hidden><div class="section-eyebrow">TU COLECCIÓN</div><h1>Tu colección, imagen a imagen.</h1><p class="secondary-intro">Álbumes de figuritas para tus JSON. Abre una imagen para ver su descripción completa.</p><div id="gallery-toolbar"></div><div id="gallery-albums" class="album-grid" hidden></div><div class="gallery gallery-collection-grid" id="gallery"></div></section>
+   <section id="gallery-view" class="view secondary-view" hidden><h1>Tu galería</h1><p class="secondary-intro">Explora tus resultados y álbumes. Abre una imagen para ver sus ajustes o volver a crear.</p><div class="gallery-filters"><label>Buscar resultados<input id="gallery-search" type="search" placeholder="Buscar por prompt, modelo o nombre…" autocomplete="off"></label><label>Tipo<select id="gallery-kind"><option value="all">Todos los tipos</option><option value="image">Imágenes</option><option value="video">Vídeos</option><option value="mesh">3D</option></select></label></div><div id="gallery-toolbar"></div><div id="gallery-albums" class="album-grid" hidden></div><div class="gallery gallery-collection-grid" id="gallery"></div></section>
   <section id="video-view" class="view secondary-view video-view" hidden>
     <div class="section-eyebrow">DE UNA IMAGEN A UNA HISTORIA</div><h1>Dale movimiento a tu idea.</h1>
     <p class="secondary-intro">Wan 2.2 · Escenas y montajes de hasta 2 minutos en tu GPU.</p>
@@ -160,10 +161,13 @@
 <dialog id="queue-edit-dialog" aria-label="Editar trabajo pendiente"><form id="queue-edit-form"><div class="panel-title"><h2>Editar pendiente</h2><button type="button" id="queue-edit-close" class="icon-button" aria-label="Cerrar">×</button></div><p id="queue-edit-model" class="video-hint"></p><p class="video-hint">La cola queda pausada mientras editas; el trabajo activo puede terminar. Si cambias un montaje con escenas guardadas se archivan y se recalcula con los nuevos ajustes.</p><label>Título<input id="queue-edit-title" maxlength="120"></label><label>Prompt<textarea id="queue-edit-prompt" rows="4" maxlength="12000" required></textarea></label><label>Negativo<textarea id="queue-edit-negative" rows="2" maxlength="12000"></textarea></label><div class="queue-edit-grid"><label>Ancho<input id="queue-edit-width" type="number" value="512"></label><label>Alto<input id="queue-edit-height" type="number" value="512"></label><label>Pasos<input id="queue-edit-steps" type="number" min="4" max="60" required></label><label>CFG<input id="queue-edit-cfg" type="number" step="0.1" min="1" max="20"></label><label>Semilla<input id="queue-edit-seed" type="number" min="0" max="2147483647" required></label><label>Fotogramas<input id="queue-edit-frames" type="number" min="4" max="121"></label><label>FPS<input id="queue-edit-fps" type="number" min="4" max="30"></label><label>Shift<input id="queue-edit-shift" type="number" min="1" max="12" step="0.1"></label><label>Transformación<input id="queue-edit-denoise" type="number" min="0.05" max="1" step="0.05"></label><label>Interpolación<input id="queue-edit-interpolation" type="number" min="1" max="3"></label><label>Caras objetivo<input id="queue-edit-faces" type="number" min="10000" max="500000" step="1000"></label><label>Duración total · 0 para un clip<input id="queue-edit-duration" type="number" min="0" max="120"></label></div><label>Guion por escenas<textarea id="queue-edit-scenes" rows="3" placeholder="Una escena por línea"></textarea></label><button type="submit" class="generate-button" id="queue-edit-save">Guardar cambios</button></form></dialog>
 <dialog id="album-name-dialog" aria-label="Nombre del álbum"><form id="album-name-form"><h2>Nombre del álbum</h2><label>Nombre del archivo o del álbum<input id="album-name-input" maxlength="255" required></label><div class="album-name-actions"><button type="button" class="secondary-button" id="album-name-close">Cerrar</button><button type="submit" class="generate-button">Guardar nombre</button></div></form></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="/assets/locales/en.js?v=2"></script>
+<script src="/assets/i18n.js?v=2"></script>
 <script src="/assets/app.js?v=batch-download-2"></script>
 <script src="/assets/image-batches.js?v=batch-download-1"></script>
 <script src="/assets/batch-controls.js?v=presets-1"></script>
 <script src="/assets/queue-ui.js?v=1"></script>
+<script src="/assets/studio.js?v=2"></script>
 <script type="module" src="/assets/model-viewer.min.js"></script>
 </body>
 </html>

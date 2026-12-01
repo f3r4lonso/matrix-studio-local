@@ -1,0 +1,20 @@
+{
+  "name": "Mago Infinito — comparativa de modelos SD 1.5",
+  "prompts": [
+    {
+      "name": "01_mago",
+      "prompt": "2d cartoon fantasy game character, full body, cute elderly wizard, round glasses, long white beard, floppy violet hat with gold stars and crescent moon, violet robe, teal scarf, twisted wooden staff with glowing turquoise orb, thick dark outlines, cel shading, plain gray background",
+      "negative": "photo, realistic, 3d render, text, watermark, signature, frame, blurry, deformed, extra limbs, multiple characters, cropped"
+    },
+    {
+      "name": "02_jabali_colosal",
+      "prompt": "2d cartoon fantasy game boss monster, full body, colossal wild boar, dark brown bristles, huge ivory tusks, bronze shoulder armor plates, angry glowing amber eyes, side view, thick dark outlines, cel shading, plain gray background",
+      "negative": "photo, realistic, 3d render, text, watermark, signature, frame, blurry, deformed, extra limbs, multiple animals, cropped, human"
+    },
+    {
+      "name": "03_golpe_gelido",
+      "prompt": "2d cartoon fantasy game spell effect, icon, cyan ice explosion, chunky ice crystal shards bursting outward, frost ring, white sparkles, thick dark outlines, cel shading, centered, plain dark navy background",
+      "negative": "photo, realistic, 3d render, text, watermark, signature, frame, blurry, person, character, creature, landscape"
+    }
+  ]
+}
